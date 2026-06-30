@@ -1,0 +1,288 @@
+/* ============================================================
+   Página surpresa  —  berloque Family
+   Mobile first. Sem dependências externas. Sem áudio.
+
+   >>> CORES E BRILHO: edite o bloco :root abaixo <<<
+   ============================================================ */
+
+:root {
+  /* Paleta: prata do berloque, marfim, champagne e um dourado discreto,
+     sobre um fundo escuro quente e refinado. */
+  --bg-0:      #141017;   /* fundo profundo, levemente arroxeado/quente */
+  --bg-1:      #221a24;
+  --ink:       #f4ecdd;   /* texto principal, marfim */
+  --ink-soft:  #d7ccba;   /* texto dos parágrafos */
+  --ink-faint: #9c8f7e;   /* dicas e detalhes */
+  --silver:    #e9e6df;   /* prata da árvore e do aro */
+  --champagne: #ecc998;   /* luz quente */
+  --gold:      #f0ad6b;   /* dourado discreto, acento da caixa */
+  --pearl:     #fff6ea;   /* núcleo da luz */
+
+  /* Tipografia serifada do próprio sistema (elegante, sem baixar fontes).
+     No iPhone cai em Palatino/Iowan; no Android, em serifadas nativas. */
+  --font: "Iowan Old Style", "Palatino Linotype", Palatino, "Hoefler Text",
+          Georgia, "Times New Roman", ui-serif, serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  min-height: 100svh;
+  background: var(--bg-0);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;            /* nunca rolar na horizontal */
+  overscroll-behavior-y: none;
+}
+
+/* ===========================================================
+   PALCO
+   Tudo flui em coluna: o berloque em cima, o texto sempre
+   abaixo. Assim o texto nunca cobre a ilustração.
+   =========================================================== */
+.stage {
+  position: relative;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* na etapa 1 o conteúdo fica centralizado verticalmente;
+     ao revelar, o padding diminui e o berloque sobe com suavidade. */
+  padding: 30vh 24px max(40px, env(safe-area-inset-bottom));
+  transition: padding-top 1100ms cubic-bezier(.4,0,.2,1);
+  text-align: center;
+}
+.stage.is-revealed { padding-top: 5vh; }
+
+/* luz suave de fundo, só ambiência */
+.glow {
+  position: fixed;
+  top: 26%; left: 50%;
+  width: min(120vw, 620px); aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle,
+      rgba(240,173,107,0.16) 0%,
+      rgba(236,201,152,0.08) 32%,
+      rgba(0,0,0,0) 66%);
+  opacity: 0;
+  transition: opacity 2600ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.stage.is-revealed .glow { opacity: 1; }
+
+/* ===========================================================
+   O BERLOQUE
+   =========================================================== */
+.charm {
+  position: relative;
+  z-index: 1;
+  width: min(76vw, 320px);
+  aspect-ratio: 1;
+  flex: none;
+  transition: width 1100ms cubic-bezier(.4,0,.2,1), margin-bottom 1100ms ease;
+  margin-bottom: 26px;
+}
+/* ao revelar, o berloque fica menor e dá lugar ao texto abaixo */
+.stage.is-revealed .charm {
+  width: min(52vw, 230px);
+  margin-bottom: 30px;
+}
+.charm-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* aro do berloque */
+.c-ring {
+  stroke: var(--silver);
+  fill: none;
+  filter: drop-shadow(0 0 4px rgba(236,201,152,.30));
+}
+.c-ring-out { stroke-width: 3; }
+.c-ring-in  { stroke-width: 1.4; opacity: .55; }
+
+/* linhas da árvore */
+.tree-lines path {
+  stroke: var(--silver);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px rgba(236,201,152,.35));
+}
+
+/* contas de prata da copa */
+.tree-beads circle {
+  fill: var(--pearl);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  filter: drop-shadow(0 0 4px rgba(240,173,107,.6));
+}
+
+/* palavra FAMILY gravada */
+.fam {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 19px;
+  letter-spacing: 7px;
+  fill: var(--silver);
+  text-anchor: middle;          /* centraliza FAMILY no arco */
+  opacity: 0;
+  transition: opacity 1200ms ease;
+}
+.fam.is-on { opacity: .9; }
+
+/* ponto de luz inicial, no centro do berloque */
+.seed {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 16px; height: 16px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--pearl) 0%, var(--gold) 55%, rgba(240,173,107,0) 75%);
+  box-shadow: 0 0 26px 8px rgba(240,173,107,.6);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { transform: translate(-50%,-50%) scale(.8);  opacity: .8; }
+  50%     { transform: translate(-50%,-50%) scale(1.25); opacity: 1; }
+}
+.seed.is-hidden { opacity: 0; transition: opacity 900ms ease; }
+
+/* ===========================================================
+   ETAPA 1 — CONVITE
+   =========================================================== */
+.invite {
+  position: relative;
+  z-index: 1;
+  max-width: 30rem;
+  display: grid;
+  gap: 14px;
+}
+.invite__eyebrow {
+  font-size: clamp(12px, 3.4vw, 14px);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  opacity: 0; animation: fadeUp 1400ms ease 300ms forwards;
+}
+.invite__title {
+  font-size: clamp(22px, 6.4vw, 30px);
+  line-height: 1.3;
+  color: var(--ink);
+  opacity: 0; animation: fadeUp 1400ms ease 700ms forwards;
+}
+.invite__hint {
+  font-size: clamp(13px, 3.6vw, 15px);
+  letter-spacing: .05em;
+  color: var(--ink-faint);
+  opacity: 0; animation: fadeUp 1400ms ease 1200ms forwards, breathe 3.2s ease 2600ms infinite;
+}
+.invite.is-leaving { animation: fadeOut 800ms ease forwards; pointer-events: none; }
+
+/* ===========================================================
+   TEXTO  (sempre abaixo do berloque, nunca por cima)
+   =========================================================== */
+.copy {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 32rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.block { display: flex; flex-direction: column; gap: 18px; }
+
+.line {
+  font-size: clamp(17px, 4.6vw, 20px);
+  line-height: 1.7;
+  color: var(--ink-soft);
+  opacity: 0;
+  filter: blur(5px);
+  transform: translateY(10px);
+  transition: opacity 1100ms ease, filter 1100ms ease, transform 1100ms ease;
+  text-wrap: balance;
+}
+.line.is-visible { opacity: 1; filter: blur(0); transform: none; }
+
+/* destaque sutil para a palavra Family no corpo do texto */
+.line .seal { color: var(--champagne); font-style: italic; letter-spacing: .04em; }
+
+/* botão continuar */
+.more {
+  margin-top: 4px;
+  background: none;
+  border: 1px solid rgba(233,230,223,.30);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: clamp(13px, 3.6vw, 15px);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  padding: 14px 30px;
+  min-height: 48px;             /* alvo de toque confortável */
+  border-radius: 40px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 900ms ease, background-color .35s ease, border-color .35s ease;
+}
+.more.is-visible { opacity: 1; }
+.more:active { background: rgba(240,173,107,.12); border-color: rgba(240,173,107,.55); }
+.more.is-leaving { opacity: 0; pointer-events: none; }
+
+/* fecho */
+.closing { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding-bottom: 6vh; }
+.closing__line {
+  font-size: clamp(14px, 3.8vw, 16px);
+  letter-spacing: .06em;
+  color: var(--ink-faint);
+  opacity: 0; transition: opacity 1400ms ease;
+}
+.closing__name {
+  font-size: clamp(30px, 9vw, 42px);
+  line-height: 1.1;
+  letter-spacing: .01em;
+  opacity: 0; transition: opacity 1600ms ease 300ms;
+  background: linear-gradient(180deg, var(--ink) 0%, var(--champagne) 135%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.closing__sign {
+  font-size: clamp(13px, 3.6vw, 15px);
+  letter-spacing: .08em;
+  color: var(--ink-faint);
+  opacity: 0; transition: opacity 1400ms ease 700ms;
+}
+.closing.is-visible .closing__line,
+.closing.is-visible .closing__name,
+.closing.is-visible .closing__sign { opacity: 1; }
+
+/* ===========================================================
+   KEYFRAMES
+   =========================================================== */
+@keyframes fadeUp  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fadeOut { to   { opacity: 0; transform: translateY(-8px); } }
+@keyframes breathe { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
+
+/* ===========================================================
+   ACESSIBILIDADE — respeita quem prefere menos movimento
+   =========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .seed { animation: none; }
+}
+
+/* telas baixas: reduz o respiro inicial para caber tudo bem */
+@media (max-height: 700px) {
+  .stage { padding-top: 22vh; }
+  .charm { width: min(64vw, 260px); }
+}

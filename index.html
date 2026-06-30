@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#141017" />
+<meta name="description" content="Uma pequena continuação do presente." />
+<title>Para você</title>
+<link rel="stylesheet" href="style.css" />
+<!--
+  COMO EDITAR:
+  - Nome, textos e tempos das animações: abra script.js (bloco CONFIG no topo).
+  - Cores e brilho: abra style.css (bloco :root no topo).
+  Projeto estático, sem áudio, pronto para GitHub Pages. Caminhos relativos.
+-->
+</head>
+<body>
+
+<main class="stage" id="stage">
+
+  <!-- luz suave de fundo (somente ambiência, fica atrás de tudo) -->
+  <div class="glow" aria-hidden="true"></div>
+
+  <!-- ============ O BERLOQUE (aro + árvore + FAMILY) ============ -->
+  <div class="charm" id="charm">
+    <svg class="charm-svg" id="tree" viewBox="0 0 240 240" role="img"
+         aria-label="Um berloque de prata com uma árvore no centro e a palavra Family gravada embaixo"
+         xmlns="http://www.w3.org/2000/svg" fill="none">
+      <defs>
+        <!-- curva onde a palavra FAMILY é gravada, na borda inferior -->
+        <path id="famArc" d="M62,196 Q120,228 178,196" />
+      </defs>
+
+      <!-- aro do berloque -->
+      <circle class="c-ring c-ring-out" cx="120" cy="120" r="110" />
+      <circle class="c-ring c-ring-in"  cx="120" cy="120" r="92" />
+
+      <!-- árvore: raízes, tronco e galhos (desenhados pelo script) -->
+      <g class="tree-lines">
+        <!-- raízes -->
+        <path class="t-root" d="M120,178 C113,184 107,187 100,190" />
+        <path class="t-root" d="M120,178 C127,184 133,187 140,190" />
+        <path class="t-root" d="M120,178 C120,184 120,188 119,192" />
+        <!-- tronco -->
+        <path class="t-trunk" d="M120,179 C118,170 121,161 120,151" />
+        <!-- galhos principais -->
+        <path class="t-branch" d="M120,151 C106,145 96,139 84,128" />
+        <path class="t-branch" d="M120,151 C134,145 144,139 156,128" />
+        <path class="t-branch" d="M120,152 C119,138 120,128 120,112" />
+        <path class="t-branch" d="M120,151 C112,139 106,131 98,119" />
+        <path class="t-branch" d="M120,151 C128,139 134,131 142,119" />
+        <!-- galhos da copa -->
+        <path class="t-branch" d="M84,128 C76,120 72,114 68,104" />
+        <path class="t-branch" d="M156,128 C164,120 168,114 172,104" />
+        <path class="t-branch" d="M98,119 C92,109 88,101 84,91" />
+        <path class="t-branch" d="M142,119 C148,109 152,101 156,91" />
+        <path class="t-branch" d="M120,112 C112,104 108,96 104,86" />
+        <path class="t-branch" d="M120,112 C128,104 132,96 136,86" />
+        <path class="t-branch" d="M120,112 C119,100 120,90 120,80" />
+      </g>
+
+      <!-- pequenas contas de prata da copa (estilo do berloque) -->
+      <g class="tree-beads">
+        <circle cx="120" cy="78"  r="3.2" /><circle cx="104" cy="84"  r="3" />
+        <circle cx="136" cy="84"  r="3" /><circle cx="120" cy="98"  r="2.6" />
+        <circle cx="110" cy="92"  r="2.6" /><circle cx="130" cy="92"  r="2.6" />
+        <circle cx="92"  cy="98"  r="2.8" /><circle cx="148" cy="98"  r="2.8" />
+        <circle cx="84"  cy="90"  r="2.8" /><circle cx="156" cy="90"  r="2.8" />
+        <circle cx="68"  cy="104" r="3" /><circle cx="172" cy="104" r="3" />
+        <circle cx="76"  cy="112" r="2.4" /><circle cx="164" cy="112" r="2.4" />
+        <circle cx="98"  cy="118" r="2.4" /><circle cx="142" cy="118" r="2.4" />
+        <circle cx="84"  cy="128" r="2.6" /><circle cx="156" cy="128" r="2.6" />
+      </g>
+
+      <!-- palavra gravada na borda inferior -->
+      <text class="fam" aria-hidden="true">
+        <textPath href="#famArc" startOffset="50%">FAMILY</textPath>
+      </text>
+    </svg>
+
+    <!-- ponto de luz que pulsa antes do toque -->
+    <span class="seed" id="seed" aria-hidden="true"></span>
+  </div>
+
+  <!-- ============ ETAPA 1: CONVITE ============ -->
+  <div class="invite" id="invite">
+    <p class="invite__eyebrow" data-cfg="introEyebrow"></p>
+    <p class="invite__title"   data-cfg="introTitle"></p>
+    <p class="invite__hint"    data-cfg="introHint"></p>
+  </div>
+
+  <!-- ============ ETAPAS 3 a 7: TEXTO (sempre abaixo da árvore) ============ -->
+  <section class="copy" id="copy" aria-live="polite" hidden>
+    <div class="block" id="block1"></div>
+
+    <button class="more" id="more" type="button" hidden>
+      <span data-cfg="moreLabel"></span>
+    </button>
+
+    <div class="block" id="block2"></div>
+
+    <div class="closing" id="closing" hidden>
+      <p class="closing__line" data-cfg="closingLine"></p>
+      <p class="closing__name" data-cfg="name"></p>
+      <p class="closing__sign" data-cfg="signature"></p>
+    </div>
+  </section>
+
+</main>
+
+<script src="script.js" charset="UTF-8"></script>
+</body>
+</html>
